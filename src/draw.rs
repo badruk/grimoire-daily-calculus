@@ -19,7 +19,7 @@ const MONTHS: [[&str; 12]; 2] = [
         "novembre", "dicembre",
     ],
 ];
-const NOTE: &str = "Feldman, Rechnitzer, Yeager · CC BY-NC-SA 4.0 · log = ln";
+const NOTE: [&str; 2] = ["Feldman, Rechnitzer, Yeager · CC BY-NC-SA 4.0 · log = ln", "MIT · log = ln"];
 
 /// The set text, kept between drawings while nothing it depends on changes.
 #[derive(Default)]
@@ -60,8 +60,10 @@ pub fn draw(k: &mut impl Kit, c: &mut Cache, m: &mut Model, w: i32, h: i32) {
 
     let p = of_day(m.topic, m.level, m.day());
     let (year, month, day) = civil(m.day());
-    let (book, sec) = p.source();
-    let sec_word = ["section", "sezione"][lang];
+    let source = match p.source() {
+        Some((book, sec)) => format!("CLP-{book}, {} {sec}", ["section", "sezione"][lang]),
+        None => ["Written for this widget", "Scritto per questo widget"][lang].to_string(),
+    };
     let month = MONTHS[lang][month - 1];
     let side = chip_h * 5 / 4;
     k.chip(HIT_DAY_BACK, x, y, side, chip_h, "<", false);
@@ -71,13 +73,13 @@ pub fn draw(k: &mut impl Kit, c: &mut Cache, m: &mut Model, w: i32, h: i32) {
     let label = if m.shift == 0 { format!("{}, {date}", ["Today", "Oggi"][lang]) } else { date };
     k.chip(HIT_TODAY, x + side + half, y, inner - 2 * (side + half), chip_h, &label, m.shift != 0);
     y += chip_h + half;
-    k.text(x, y, inner, f.small, &format!("CLP-{book}, {sec_word} {sec}"), ROLE_CAPTION, 0);
+    k.text(x, y, inner, f.small, &source, ROLE_CAPTION, 0);
     y += f.small + half;
     k.divider(x, y, inner);
     y += gap;
 
     let foot = h - half - f.small;
-    k.text(x, foot, inner, f.small, NOTE, ROLE_SMALL, TONE_MUTED);
+    k.text(x, foot, inner, f.small, NOTE[usize::from(p.source().is_none())], ROLE_SMALL, TONE_MUTED);
     let buttons = foot - half - button_h;
     for (i, (s, part)) in PARTS[lang].iter().zip([Part::Hint, Part::Answer, Part::Solution]).enumerate() {
         let (cx, cw) = cell(3, i as i32);

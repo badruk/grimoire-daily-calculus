@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the problems of data/selection.txt from the CLP sources into data/problems.txt.
+"""Extract the problems of data/selection.txt from the CLP sources into data/clp.txt.
 
 usage: clp.py DIR   (DIR holds checkouts of arechnitzer/CLP1 and arechnitzer/CLP2)
 
@@ -232,7 +232,7 @@ def main():
             for k, ls in zip("qhas", conv):
                 assert ls, (pid, k)
                 out += [k + l for l in ls]
-    (ROOT / "data/problems.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (ROOT / "data/clp.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(sum(l.startswith("#") for l in out) - 2, "problems,", bad, "failed")
     return bad > 0
 

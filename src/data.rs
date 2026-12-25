@@ -1,4 +1,4 @@
-//! The problems, compiled in from data/problems.txt (written by tools/clp.py).
+//! The problems, compiled in from data/problems.txt (written by tools/generate.py).
 
 // `LISTS`: for each topic and level, the problems' (id, text). Written by build.rs, so that a
 // drawing, whose instructions Grimoire counts, need not search the whole text.
@@ -17,7 +17,7 @@ pub enum Part {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Problem {
-    /// `<book>.<section>.<n>`
+    /// `<book>.<section>.<n>`, or `0.<n>` for this widget's own
     pub id: &'static str,
     body: &'static str,
 }
@@ -33,10 +33,10 @@ impl Problem {
         self.body.lines().filter_map(|l| l.strip_prefix(c)).collect()
     }
 
-    /// The book (`1` or `2`) and the section (`2.9`) it comes from.
-    pub fn source(&self) -> (&'static str, &'static str) {
+    /// The CLP book (`1` or `2`) and the section (`2.9`) it comes from; nothing for this widget's own.
+    pub fn source(&self) -> Option<(&'static str, &'static str)> {
         let (book, rest) = self.id.split_once('.').unwrap_or((self.id, ""));
-        (book, rest.rsplit_once('.').map_or(rest, |(s, _)| s))
+        (book != "0").then(|| (book, rest.rsplit_once('.').map_or(rest, |(s, _)| s)))
     }
 }
 
@@ -73,18 +73,26 @@ mod tests {
     }
 
     #[test]
-    fn every_level_has_enough_problems() {
+    fn a_year_of_problems_in_each_list_and_none_twice() {
         for t in 0..TOPICS {
             for l in 0..LEVELS {
-                assert!(problems(t, l).len() >= 15, "{t} {l}: {}", problems(t, l).len());
+                assert_eq!(problems(t, l).len(), 365, "{t} {l}");
             }
         }
-        let mut ids: Vec<_> = all().map(|p| p.id).collect();
-        let n = ids.len();
-        ids.sort();
-        assert_eq!(n, 365);
-        ids.dedup();
-        assert_eq!(ids.len(), n, "a problem is there twice");
+        let ids: std::collections::HashSet<_> = all().map(|p| p.id).collect();
+        assert_eq!(ids.len(), 9 * 365);
+        // the same question, however it is worded
+        let asked: std::collections::HashSet<String> = all()
+            .map(|p| {
+                let q = p.part(Part::Question).join(" ");
+                let kind = ["second", "tangent", "slope"].map(|w| q.contains(w));
+                let formulas: String = q.split('$').skip(1).step_by(2).filter(|m| *m != "f'(x)").collect();
+                // CLP asks several things in words only
+                let what = if p.source().is_some() { q.clone() } else { formulas.replace(' ', "") };
+                format!("{kind:?}{what}")
+            })
+            .collect();
+        assert_eq!(asked.len(), 9 * 365, "a question is there twice");
     }
 
     #[test]

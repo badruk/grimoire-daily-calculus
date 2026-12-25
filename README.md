@@ -9,14 +9,14 @@ A widget for [Grimoire](https://github.com/grimoire-notes) (Kindle Scribe notebo
 
 ## How it works
 
-- 365 problems in nine lists, by topic and level. Each list gives one problem a day in a fixed order, and starts again at its end (after 17 to 66 days, by list). The day changes at midnight UTC.
+- 3,285 problems, all different: 365 for each topic and level. Each list gives one problem a day in a fixed order, so nothing comes back for a year. The day changes at midnight UTC.
 - **<** and **>** go to the day before and the day after, up to a year away; a tap on the date comes back to today.
 - **Language** (setting): English or Italiano, for the buttons. The problems are in English.
 - `log` is the natural logarithm, as in the books.
 
 ## Source and licences
 
-The problems come from the CLP-1 and CLP-2 Calculus exercise books by Joel Feldman, Andrew Rechnitzer and Elyse Yeager, under **CC BY-NC-SA 4.0** (no commercial use): see `LICENSE-CONTENT.md` for the changes made. The levels are this widget's. The code is under the MIT licence, `LICENSE`. Not affiliated with the authors, nor with dailyintegral.com.
+365 of the problems come from the CLP-1 and CLP-2 Calculus exercise books by Joel Feldman, Andrew Rechnitzer and Elyse Yeager, under **CC BY-NC-SA 4.0** (no commercial use): see `LICENSE-CONTENT.md` for the changes made. The other 2,920 are this widget's own, written by `tools/generate.py` from 96 kinds of exercise with different numbers and functions; it checks each result numerically. The line under the date says which is which. The levels are this widget's. The code is under the MIT licence, `LICENSE`. Not affiliated with the authors, nor with dailyintegral.com.
 
 ## Build from source
 
@@ -25,7 +25,8 @@ You need Rust with the `wasm32-unknown-unknown` target.
 ```
 make package   # builds daily-calculus.bin and updates package.yaml
 make test      # unit tests, and the built module's instruction budget for every problem
-make problems  # writes data/problems.txt again from data/selection.txt (downloads CLP)
+make problems  # writes data/problems.txt again (downloads CLP; needs Python with mpmath)
+make recheck   # reads the finished problems again and checks every answer (mpmath)
 make headless  # runs the widget in Grimoire's headless runner (GRIMOIRE_SRC)
 ```
 
@@ -42,11 +43,11 @@ Un widget per [Grimoire](https://github.com/grimoire-notes) (quaderni di Kindle 
 
 ## Come funziona
 
-- 365 problemi in nove elenchi, per argomento e livello. Ogni elenco dà un problema al giorno in un ordine fisso e alla fine ricomincia (dopo 17-66 giorni, secondo l'elenco). Il giorno cambia a mezzanotte UTC.
+- 3.285 problemi, tutti diversi: 365 per ogni argomento e livello. Ogni elenco dà un problema al giorno in un ordine fisso, quindi per un anno non si ripete niente. Il giorno cambia a mezzanotte UTC.
 - **<** e **>** passano al giorno prima e al giorno dopo, fino a un anno; un tocco sulla data torna a oggi.
 - **Language** (impostazione): English o Italiano, per i pulsanti. I problemi sono in inglese.
 - `log` è il logaritmo naturale, come nei libri.
 
 ## Fonte e licenze
 
-I problemi vengono dagli eserciziari CLP-1 e CLP-2 Calculus di Joel Feldman, Andrew Rechnitzer ed Elyse Yeager, con licenza **CC BY-NC-SA 4.0** (niente uso commerciale): le modifiche sono in `LICENSE-CONTENT.md`. I livelli sono di questo widget. Il codice è MIT, `LICENSE`. Nessuna affiliazione con gli autori né con dailyintegral.com.
+365 problemi vengono dagli eserciziari CLP-1 e CLP-2 Calculus di Joel Feldman, Andrew Rechnitzer ed Elyse Yeager, con licenza **CC BY-NC-SA 4.0** (niente uso commerciale): le modifiche sono in `LICENSE-CONTENT.md`. Gli altri 2.920 sono di questo widget, scritti da `tools/generate.py` a partire da 96 tipi di esercizio con numeri e funzioni diversi; ogni risultato è controllato numericamente. La riga sotto la data dice da dove viene il problema. I livelli sono di questo widget. Il codice è MIT, `LICENSE`. Nessuna affiliazione con gli autori né con dailyintegral.com.

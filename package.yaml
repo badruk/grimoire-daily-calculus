@@ -1,7 +1,7 @@
 name: Daily Calculus
 id: io.github.badruk.daily-calculus
 type: widget
-version: 0.2.0
+version: 0.3.0
 author: Davide Barbieri
 description: A derivative, an integral or a limit a day, by difficulty, with hint, answer and worked solution.
 license: MIT AND CC-BY-NC-SA-4.0
@@ -10,8 +10,8 @@ min_grimoire_version: 2.3.0
 platforms: [all]
 artifact:
   path: daily-calculus.bin
-  sha256: 542e534c8856cab5d2bb6afcf5fe67953a32bae4df4c638a166d93d5c6651ee2
-  size: 370879
+  sha256: c99a485e2dcf4f3c1eec33b4a3aae84f0fafee413e76218e12eec9c1d7fa7bde
+  size: 1475255
 capabilities: [editor:overlay, storage:widget-local]
 settings:
   - key: language

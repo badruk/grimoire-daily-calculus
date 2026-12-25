@@ -3,6 +3,8 @@
 # The widget in a notebook's frame. Run by tools/headless.sh.
 # Hit ids: 1-3 topic, 10-12 level, 20-22 hint, answer, solution, 30-31 previous, next page,
 # 40-42 the day before, today, the day after.
+# The widget reads the computer's own clock, so its problems change by day, and whether a solution has a
+# second page too: turning pages is left to the unit tests.
 clock 1700000000
 wait 3600
 tap library add
@@ -32,10 +34,7 @@ shot 04-hard-hint
 tap panel widget.0.hit.22
 wait 300
 shot 05-hard-solution
-tap panel widget.0.hit.31
-wait 300
 expect editor.widget.0.error is
-shot 06-hard-solution-next
 tap panel widget.0.hit.42
 wait 300
 shot 07-tomorrow
