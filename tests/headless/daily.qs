@@ -1,7 +1,8 @@
 # settings: status_mode=1
 # env: TZ=UTC
 # The widget in a notebook's frame. Run by tools/headless.sh.
-# Hit ids: 1-2 topic, 10-12 level, 20-22 hint, answer, solution, 30-31 previous, next page.
+# Hit ids: 1-3 topic, 10-12 level, 20-22 hint, answer, solution, 30-31 previous, next page,
+# 40-42 the day before, today, the day after.
 clock 1700000000
 wait 3600
 tap library add
@@ -35,4 +36,14 @@ tap panel widget.0.hit.31
 wait 300
 expect editor.widget.0.error is
 shot 06-hard-solution-next
+tap panel widget.0.hit.42
+wait 300
+shot 07-tomorrow
+tap panel widget.0.hit.41
+wait 300
+expect editor.widget.0.error is
+shot 08-today-again
+tap panel widget.0.hit.3
+wait 300
+shot 09-limit
 quit

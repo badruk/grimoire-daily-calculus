@@ -12,7 +12,7 @@ Attribution-NonCommercial-ShareAlike 4.0 International License:
 <https://creativecommons.org/licenses/by-nc-sa/4.0/>.
 
 **Changes made here:** a selection of the problems was taken; LaTeX macros were expanded and the layout
-simplified for a small screen (alignment, colours and exam-source tags dropped); easy, medium and hard
+simplified for a small screen (alignment, colours and exam-source tags dropped, numbered cross-references replaced by words); easy, medium and hard
 levels were assigned. The levels and any mistake introduced are not the authors'. The authors do not
 endorse this widget.
 

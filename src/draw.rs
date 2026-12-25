@@ -1,12 +1,12 @@
 //! Draws the widget's body.
 
-use crate::data::{civil, of_day, Part};
+use crate::data::{civil, of_day, Part, TOPICS};
 use crate::flow::{heading, pages, set, Line};
 use crate::kit::*;
 use crate::math::{Cmd, Fonts};
 use crate::model::*;
 
-const TOPIC: [[&str; 2]; 2] = [["Derivatives", "Integrals"], ["Derivate", "Integrali"]];
+const TOPIC: [[&str; TOPICS]; 2] = [["Derivatives", "Integrals", "Limits"], ["Derivate", "Integrali", "Limiti"]];
 const LEVEL: [[&str; 3]; 2] = [["Easy", "Medium", "Hard"], ["Facile", "Medio", "Difficile"]];
 const PARTS: [[&str; 3]; 2] = [["Hint", "Answer", "Solution"], ["Aiuto", "Risposta", "Soluzione"]];
 const MONTHS: [[&str; 12]; 2] = [
@@ -48,7 +48,7 @@ pub fn draw(k: &mut impl Kit, c: &mut Cache, m: &mut Model, w: i32, h: i32) {
         (x + i * (cw + half), cw)
     };
     for (i, s) in TOPIC[lang].iter().enumerate() {
-        let (cx, cw) = cell(2, i as i32);
+        let (cx, cw) = cell(TOPICS as i32, i as i32);
         k.chip(HIT_TOPIC + i as i32, cx, y, cw, chip_h, s, i == m.topic);
     }
     y += chip_h + half;
@@ -58,12 +58,20 @@ pub fn draw(k: &mut impl Kit, c: &mut Cache, m: &mut Model, w: i32, h: i32) {
     }
     y += chip_h + half;
 
-    let p = of_day(m.topic, m.level, m.day);
-    let (year, month, day) = civil(m.day);
+    let p = of_day(m.topic, m.level, m.day());
+    let (year, month, day) = civil(m.day());
     let (book, sec) = p.source();
     let sec_word = ["section", "sezione"][lang];
     let month = MONTHS[lang][month - 1];
-    k.text(x, y, inner, f.small, &format!("{day} {month} {year} · CLP-{book}, {sec_word} {sec}"), ROLE_CAPTION, 0);
+    let side = chip_h * 5 / 4;
+    k.chip(HIT_DAY_BACK, x, y, side, chip_h, "<", false);
+    k.chip(HIT_DAY_ON, x + inner - side, y, side, chip_h, ">", false);
+    let date = format!("{day} {month} {year}");
+    // away from today, the date is a button back to it
+    let label = if m.shift == 0 { format!("{}, {date}", ["Today", "Oggi"][lang]) } else { date };
+    k.chip(HIT_TODAY, x + side + half, y, inner - 2 * (side + half), chip_h, &label, m.shift != 0);
+    y += chip_h + half;
+    k.text(x, y, inner, f.small, &format!("CLP-{book}, {sec_word} {sec}"), ROLE_CAPTION, 0);
     y += f.small + half;
     k.divider(x, y, inner);
     y += gap;
@@ -128,7 +136,7 @@ pub fn draw(k: &mut impl Kit, c: &mut Cache, m: &mut Model, w: i32, h: i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::data::{problems, LEVELS, TOPICS};
+    use crate::data::{problems, LEVELS};
 
     /// Counts what Grimoire limits, and checks that everything stays in the body.
     #[derive(Default)]
@@ -208,7 +216,7 @@ mod tests {
                     for d in 0..problems(topic, level).len() as i64 {
                         for open in [None, Some(HIT_HINT), Some(HIT_ANSWER), Some(HIT_SOLUTION)] {
                             let mut m = Model::new(false, &[1, topic as u8, level as u8]);
-                            m.set_day(d);
+                            m.set_today(d);
                             open.map(|id| m.tap(id));
                             let mut c = Cache::default();
                             loop {

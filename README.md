@@ -1,6 +1,6 @@
 # Daily Calculus
 
-A widget for [Grimoire](https://github.com/grimoire-notes) (Kindle Scribe notebooks) with a derivative and an integral to solve every day, over the page you are writing on. Pick the topic and the level (easy, medium, hard), work on the notebook, then open the hint, the answer or the worked solution. It works offline. Written in Rust, compiled to WebAssembly. Requires Grimoire 2.3.0 or later.
+A widget for [Grimoire](https://github.com/grimoire-notes) (Kindle Scribe notebooks) with a derivative, an integral and a limit to solve every day, over the page you are writing on. Pick the topic and the level (easy, medium, hard), work on the notebook, then open the hint, the answer or the worked solution. It works offline. Written in Rust, compiled to WebAssembly. Requires Grimoire 2.3.0 or later.
 
 ## Install
 
@@ -9,7 +9,8 @@ A widget for [Grimoire](https://github.com/grimoire-notes) (Kindle Scribe notebo
 
 ## How it works
 
-- 173 problems in six lists. Each list gives one problem a day in a fixed order, and starts again at its end (after 17 to 47 days, by list). The day changes at midnight UTC.
+- 365 problems in nine lists, by topic and level. Each list gives one problem a day in a fixed order, and starts again at its end (after 17 to 66 days, by list). The day changes at midnight UTC.
+- **<** and **>** go to the day before and the day after, up to a year away; a tap on the date comes back to today.
 - **Language** (setting): English or Italiano, for the buttons. The problems are in English.
 - `log` is the natural logarithm, as in the books.
 
@@ -32,7 +33,7 @@ make headless  # runs the widget in Grimoire's headless runner (GRIMOIRE_SRC)
 
 # Daily Calculus (italiano)
 
-Un widget per [Grimoire](https://github.com/grimoire-notes) (quaderni di Kindle Scribe) con una derivata e un integrale al giorno, sopra la pagina su cui scrivi. Scegli argomento e livello (facile, medio, difficile), risolvi sul quaderno, poi apri l'aiuto, la risposta o la soluzione svolta. Funziona senza rete. Richiede Grimoire 2.3.0 o successivo.
+Un widget per [Grimoire](https://github.com/grimoire-notes) (quaderni di Kindle Scribe) con una derivata, un integrale e un limite al giorno, sopra la pagina su cui scrivi. Scegli argomento e livello (facile, medio, difficile), risolvi sul quaderno, poi apri l'aiuto, la risposta o la soluzione svolta. Funziona senza rete. Richiede Grimoire 2.3.0 o successivo.
 
 ## Installazione
 
@@ -41,7 +42,8 @@ Un widget per [Grimoire](https://github.com/grimoire-notes) (quaderni di Kindle 
 
 ## Come funziona
 
-- 173 problemi in sei elenchi. Ogni elenco dà un problema al giorno in un ordine fisso e alla fine ricomincia (dopo 17-47 giorni, secondo l'elenco). Il giorno cambia a mezzanotte UTC.
+- 365 problemi in nove elenchi, per argomento e livello. Ogni elenco dà un problema al giorno in un ordine fisso e alla fine ricomincia (dopo 17-66 giorni, secondo l'elenco). Il giorno cambia a mezzanotte UTC.
+- **<** e **>** passano al giorno prima e al giorno dopo, fino a un anno; un tocco sulla data torna a oggi.
 - **Language** (impostazione): English o Italiano, per i pulsanti. I problemi sono in inglese.
 - `log` è il logaritmo naturale, come nei libri.
 

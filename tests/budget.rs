@@ -126,7 +126,7 @@ fn every_problem_keeps_the_budget() {
     let module = Module::new(&engine, &bin[..]).unwrap();
     let linker = linker(&engine);
     let mut costs: Vec<(u64, String)> = Vec::new();
-    for topic in 0..2 {
+    for topic in 0..3 {
         for level in 0..3 {
             let days = grimoire_daily_calculus::data::problems(topic, level).len() as i64;
             for day in 0..days {

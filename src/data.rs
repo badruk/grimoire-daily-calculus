@@ -4,7 +4,7 @@
 // drawing, whose instructions Grimoire counts, need not search the whole text.
 include!(concat!(env!("OUT_DIR"), "/problems.rs"));
 
-pub const TOPICS: usize = 2;
+pub const TOPICS: usize = 3;
 pub const LEVELS: usize = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -82,6 +82,7 @@ mod tests {
         let mut ids: Vec<_> = all().map(|p| p.id).collect();
         let n = ids.len();
         ids.sort();
+        assert_eq!(n, 365);
         ids.dedup();
         assert_eq!(ids.len(), n, "a problem is there twice");
     }

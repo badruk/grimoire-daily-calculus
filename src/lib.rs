@@ -14,14 +14,14 @@ mod host;
 /// The line the headless probe reads: `<problem> <open part> <page>/<pages>`.
 pub fn status_line(m: &model::Model) -> String {
     let open = m.open.map_or("closed".to_string(), |p| format!("{p:?}").to_lowercase());
-    format!("{} {open} {}/{}", data::of_day(m.topic, m.level, m.day).id, m.page + 1, m.pages)
+    format!("{} {open} {}/{}", data::of_day(m.topic, m.level, m.day()).id, m.page + 1, m.pages)
 }
 
 #[cfg(target_arch = "wasm32")]
 mod app {
     use crate::draw::{draw, Cache};
     use crate::host::{self, HostKit};
-    use crate::model::Model;
+    use crate::model::{Model, STATE_LEN};
 
     const TAP: i32 = 1;
     const PRESS: i32 = 2;
@@ -30,7 +30,7 @@ mod app {
     struct App {
         model: Model,
         cache: Cache,
-        saved: [u8; 3],
+        saved: [u8; STATE_LEN],
     }
 
     static mut APP: Option<App> = None;
@@ -52,7 +52,7 @@ mod app {
     #[no_mangle]
     pub extern "C" fn widget_draw(width: i32, height: i32, _scale_milli: i32) {
         let a = app();
-        a.model.set_day(host::now().div_euclid(86_400));
+        a.model.set_today(host::now().div_euclid(86_400));
         draw(&mut HostKit, &mut a.cache, &mut a.model, width, height);
         host::status(&crate::status_line(&a.model));
     }

@@ -53,7 +53,29 @@ def macro(s, name, nargs, fn):
     return s
 
 
+def refs(s):
+    """`Example~\\ref{..} in the CLP-2 text` as `an example in the CLP-2 text`: the numbers mean nothing here."""
+    ref = r"\\(?:eref\{[^}]*\}|ref\*?)\{[^}]*\}"
+    many = r"(?:\s*(?:,|and|through|or|,\s*and)\s*%s)*" % ref
+    noun = r"(Example|Question|Theorem|Section|Definition|Corollary|Equation|Lemma)"
+
+    def one(m):
+        w = m[1].lower()
+        if m[2]:
+            return "other %ss" % w if w != "corollary" else "other corollaries"
+        if w in ("question", "section"):
+            return "another " + w
+        return ("the " if w == "definition" else "an " if w[0] in "aeiou" else "a ") + w
+
+    s = re.sub(noun + r"(s?)[~\s]*(?:\\ )?" + ref + many + r"(?:\.[a-e]\b)?", one, s)
+    s = s.replace("'' a theorem", "'' theorem")
+    s = re.sub(r"\b([Tt])he (an?|another) (?=example|question|theorem|section)", r"\1he ", s)
+    return re.sub(r"([.:]\s+|\A\s*|\n\s*\n\s*)(an? |the |another |other )(?=(?:example|question|theorem|section|definition|equation|lemma|coroll))",
+                  lambda m: m[1] + m[2].capitalize(), s)
+
+
 def expand(s):
+    s = refs(s)
     s = re.sub(r"\\label\{[^}]*\}", "", s)
     s = macro(s, "textcolor", 2, lambda c, x: x)
     s = macro(s, "color", 1, lambda c: "")
@@ -62,6 +84,11 @@ def expand(s):
     s = macro(s, "dee", 1, lambda x: r"\,d%s " % x)
     s = macro(s, "ddiff", 3, lambda n, y, x: r"\frac{d^{%s}%s}{d%s^{%s}}" % (n, y, x, n))
     s = macro(s, "diff", 2, lambda y, x: r"\frac{d%s}{d%s}" % (y, x))
+    s = re.sub(r"\\ne(?![A-Za-z])", r"\\neq", s)
+    s = re.sub(r"\\ln(?![A-Za-z])", r"\\log", s)
+    s = re.sub(r"\\(hskip|vskip)\s*[\d.]+\s*(in|pt|cm|em)|\\vphantom\{[^{}]*\}", " ", s)
+    s = macro(s, "textbf", 1, lambda x: x)
+    s = macro(s, "textit", 1, lambda x: x)
     s = macro(s, "half", 0, lambda: r"\frac{1}{2}")
     s = macro(s, "tag", 1, lambda x: r"\quad\text{(%s)}" % x.strip("$"))
     s = macro(s, "hspace", 1, lambda x: r"\quad ")
@@ -98,13 +125,19 @@ def math_lines(body):
             continue
         for row in re.split(r"\\\\(?:\s*\[[^\]]*\])?", c):
             row = squash(row.replace("&", " "))
-            if row:
+            # a sentence after the formula takes its own line
+            m = re.fullmatch(r"(.+?)\s*\\text\{([^{}]{30,})\}", row)
+            if m and m[2].count("$") % 2 == 0:
+                out += ["$$" + m[1], *paragraphs(m[2])]
+            elif row:
                 out.append("$$" + row)
     return out
 
 
 def text_lines(s):
     """Prose with maths as output lines: paragraphs, and `$$` display lines."""
+    s = re.sub(r"\\(begin|end)\{quote\}", "\n\n", s)
+    s = re.sub(r"\\begin\{(itemize|description)\}(\[[^\]]*\])?(.*?)\\end\{\1\}", bullets, s, flags=re.S)
     s = re.sub(r"\\begin\{enumerate\}(\[[^\]]*\])?(.*?)\\end\{enumerate\}", enum, s, flags=re.S)
     out = []
     pos = 0
@@ -125,6 +158,12 @@ def text_lines(s):
 def enum(m):
     items = re.split(r"\\item(?![A-Za-z])", m[2])[1:]
     return "\n\n" + "\n\n".join("(%s) %s" % ("abcdefghij"[i], x.strip()) for i, x in enumerate(items)) + "\n\n"
+
+
+def bullets(m):
+    items = re.split(r"\\item(?![A-Za-z])", m[3])[1:]
+    items = [re.sub(r"^\s*\[([^\]]*)\]", r"\1", x) for x in items]
+    return "\n\n" + "\n\n".join("- " + x.strip() for x in items) + "\n\n"
 
 
 def paragraphs(s):
